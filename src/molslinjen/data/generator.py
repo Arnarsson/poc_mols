@@ -8,7 +8,7 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-from molslinjen.models.vehicle import Vehicle, VehicleType, VEHICLE_SPECS, BASE_PRICES
+from molslinjen.models.vehicle import Vehicle, VehicleType, VEHICLE_SPECS
 from molslinjen.models.departure import Departure, DepartureStatus, Route
 from molslinjen.models.ferry import Ferry, create_standard_ferry, create_large_ferry
 
@@ -195,10 +195,12 @@ class DataGenerator:
             status=DepartureStatus.SCHEDULED,
         )
 
-        # Generate and add vehicles
+        # Generate and add vehicles directly (bypassing is_bookable check for historical data)
         vehicles = self.generate_vehicles(departure.id, demand, scheduled_time)
         for vehicle in vehicles:
-            departure.add_vehicle(vehicle)
+            # Direct assignment instead of add_vehicle to support historical dates
+            departure.vehicles.append(vehicle)
+            departure.booked_lane_meters += vehicle.lane_meters
 
         return departure
 
